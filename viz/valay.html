@@ -354,6 +354,18 @@ button, input { font: inherit; color: inherit; }
 }
 .cmp-title { display: block; margin-bottom: 10px; }
 .your-cmp h3:focus { outline: none; }
+.cmp-collapse { margin-top: 12px; }
+.cmp-summary {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px 14px; flex-wrap: wrap;
+  padding: 10px 14px; margin-bottom: 18px; border: 1px solid var(--rule); border-radius: 10px; background: var(--panel);
+  font-family: var(--ui); font-size: .88rem; font-weight: 600;
+}
+.cmp-summary .sum-text { flex: 1 1 260px; min-width: 0; overflow-wrap: anywhere; }
+.cmp-summary .sum-a { color: var(--accent); font-weight: 800; }
+.cmp-summary .sum-b { color: var(--accent-b); font-weight: 800; }
+.cmp-summary .sum-vs { font-family: var(--body); font-style: italic; font-weight: 400; color: var(--ink-2); margin: 0 6px; }
+.cmp-summary .more-btn { white-space: nowrap; background: var(--paper); border-color: var(--rule); }
+.panel-title:focus { outline: none; }
 .vs {
   display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px;
   font-family: var(--display); font-variation-settings: "wdth" 76; font-weight: 800;
@@ -464,7 +476,7 @@ footer a { color: var(--ink); }
             <input type="range" id="year" min="0" max="2" step="1" value="2" aria-valuetext="2025">
             <div class="stops" id="stops"></div>
           </div>
-          <button type="button" id="compare-go" class="compare-btn" aria-expanded="false" aria-controls="cmp-section">Compare!<span class="chev" aria-hidden="true">▾</span></button>
+          <button type="button" id="compare-go" class="compare-btn" aria-expanded="false" aria-controls="cmp-select">Compare!<span class="chev" aria-hidden="true">▾</span></button>
         </div>
 
         <section class="acts" aria-labelledby="acts-h">
@@ -490,15 +502,23 @@ footer a { color: var(--ink); }
       </div>
 
       <section class="cmp-section" id="cmp-section" aria-label="Compare" hidden>
-        <div class="cmp-intro">
-          <p>Pick one or more of each. Several generations combine into one group; several activities are added together.</p>
-          <button type="button" class="linkbtn" id="cmp-clear">Clear</button>
+        <!-- selection area: opens and closes on its own; the results below stay put -->
+        <div id="cmp-select">
+          <div class="cmp-intro">
+            <p>Pick one or more of each. Several generations combine into one group; several activities are added together.</p>
+            <button type="button" class="linkbtn" id="cmp-clear">Clear</button>
+          </div>
+          <div class="panel panel-a" id="panel-a" role="group"></div>
+          <div class="vs-div">vs</div>
+          <div class="panel panel-b" id="panel-b" role="group"></div>
+          <div class="cmp-collapse"><button type="button" class="more-btn" id="cmp-collapse" aria-expanded="true" aria-controls="cmp-select">▴ Collapse</button></div>
+          <p class="cmp-empty" id="cmp-empty">Pick a generation, activity, and year for both A and B.</p>
         </div>
-        <div class="panel panel-a" id="panel-a" role="group"></div>
-        <div class="vs-div">vs</div>
-        <div class="panel panel-b" id="panel-b" role="group"></div>
-        <p class="cmp-empty" id="cmp-empty">Pick a generation, activity, and year for both A and B.</p>
         <section class="your-cmp" id="your-cmp" aria-labelledby="cmp-title" hidden>
+          <div class="cmp-summary" id="cmp-summary" hidden>
+            <span class="sum-text" id="cmp-sum-text"></span>
+            <button type="button" class="more-btn" id="cmp-edit" aria-expanded="false" aria-controls="cmp-select">▾ Edit</button>
+          </div>
           <span class="eyebrow cmp-title" id="cmp-title">Your comparison</span>
           <h3 id="res-h" class="vs" tabindex="-1"></h3>
           <div class="res-controls">
@@ -579,15 +599,34 @@ footer a { color: var(--ink); }
   const NO_GENZ = "Oldest Gen Z were 8 in 2005; ATUS starts at 15.";
   const CHECK = '<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 6.5 5 9.2 10 3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color:var(--ink)"/></svg>';
 
-  const state = {
-    period: D.periods.length - 1,
-    pct: false,
-    base: "total",
-    acts: new Set(),
-    gens: new Set(D.generations.map(g => g.id))
+  // Starting configuration. It is loaded into the ordinary state below on every page load and
+  // never saved, so a refresh always comes back here.
+  const DEFAULT_STATE = {
+    explorer: { year: "2025", base: "total", pct: false, acts: ["social"], gens: ["genz"] },
+    compare: {
+      a: { gens: ["genz"], acts: ["social"], years: ["2015"] },
+      b: { gens: ["genz"], acts: ["social"], years: ["2025"] },
+      unit: "min",
+      selectionOpen: false
+    }
   };
-  const emptySide = () => ({ gens: new Set(), acts: new Set(), years: new Set() });
-  const cmp = { a: emptySide(), b: emptySide(), unit: "min", open: false };
+  const sideFrom = s => ({ gens: new Set(s.gens), acts: new Set(s.acts), years: new Set(s.years) });
+  const emptySide = () => sideFrom({ gens: [], acts: [], years: [] });
+
+  const state = {
+    period: D.periods.indexOf(DEFAULT_STATE.explorer.year),
+    pct: DEFAULT_STATE.explorer.pct,
+    base: DEFAULT_STATE.explorer.base,
+    acts: new Set(DEFAULT_STATE.explorer.acts),
+    gens: new Set(DEFAULT_STATE.explorer.gens)
+  };
+  // open: whether the selection area (panels A and B) is showing; results show whenever both sides are complete
+  const cmp = {
+    a: sideFrom(DEFAULT_STATE.compare.a),
+    b: sideFrom(DEFAULT_STATE.compare.b),
+    unit: DEFAULT_STATE.compare.unit,
+    open: DEFAULT_STATE.compare.selectionOpen
+  };
 
   const $ = id => document.getElementById(id);
   // Inside the story page the frame is full height and never scrolls itself, so ask the page to bring
@@ -815,16 +854,26 @@ footer a { color: var(--ink); }
   });
   $("clear").addEventListener("click", () => { state.acts.clear(); renderMain(); });
   $("mode").addEventListener("click", () => { state.pct = !state.pct; renderMain(); });
-  $("compare-go").addEventListener("click", () => {
-    cmp.open = !cmp.open;
-    $("compare-go").setAttribute("aria-expanded", String(cmp.open));
-    $("cmp-section").hidden = !cmp.open;
+  // Compare!, Edit and Collapse all open or close the selection area; selections and the unit stay as they are.
+  // Scrolling goes through frameScrollTo so it works inside the story page's frame.
+  function setSelectOpen(open, via) {
+    cmp.open = open;
     hideTip();
-    if (!cmp.open) return;
     renderPick();
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    frameScrollTo($("cmp-section"), reduce);
-  });
+    if (open) {
+      frameScrollTo($("cmp-select"), reduce);
+      if (via === "edit") { $("p-a-h").tabIndex = -1; $("p-a-h").focus({ preventScroll: true }); }
+    } else if (!$("your-cmp").hidden) {
+      frameScrollTo($("your-cmp"), reduce);
+      $("cmp-edit").focus({ preventScroll: true });
+    } else if (via === "collapse") {
+      $("compare-go").focus({ preventScroll: true });
+    }
+  }
+  $("compare-go").addEventListener("click", () => setSelectOpen(!cmp.open, "compare"));
+  $("cmp-collapse").addEventListener("click", () => setSelectOpen(false, "collapse"));
+  $("cmp-edit").addEventListener("click", () => setSelectOpen(true, "edit"));
   $("notes-btn").addEventListener("click", () => {
     const open = $("notes-btn").getAttribute("aria-expanded") !== "true";
     $("notes-btn").setAttribute("aria-expanded", String(open));
@@ -1477,6 +1526,8 @@ footer a { color: var(--ink); }
     if (sameGens && sameActs && yearDiff && primary.length === 0) {
       const [y0, a0, y1, a1] = ra < rb ? [ra, aa, rb, ab] : [rb, ab, ra, aa];
       primary.push(change(A, aActs, y0, a0, y1, a1));
+    } else if (sameGens && sameActs && !yearDiff) {
+      // both sides end on the same point (e.g. A: 2015 + 2025, B: 2025); the change line above says it all
     } else if (sameActs) {
       const nA = sideName(A, yearDiff ? ra : null), nB = sideName(Bs, yearDiff ? rb : null);
       const d = aa.minPP - ab.minPP;
@@ -1511,20 +1562,45 @@ footer a { color: var(--ink); }
     const shared = ordered(A.years, D.periods).some(y => Bs.years.has(y));
     const caveat = !sameGens && shared ? "Part of this gap reflects age and life stage, not just generation." : null;
 
+    // same generation in different years: its age range moves with it, so say so
+    let ageNote = null;
+    if (sameGens && aGens.length === 1 && ordered(A.years, D.periods).join() !== ordered(Bs.years, D.periods).join()) {
+      const g = aGens[0];
+      const ys = D.periods.filter(y => (A.years.has(y) || Bs.years.has(y)) && D.cells[y][g]);
+      if (ys.length > 1) {
+        const y0 = ys[0], y1 = ys[ys.length - 1], c0 = D.cells[y0][g], c1 = D.cells[y1][g];
+        const r0 = c0.ageMin + "–" + c0.ageMaxLabel, r1 = c1.ageMin + "–" + c1.ageMaxLabel;
+        if (r0 !== r1) ageNote = cap(SENT[g]) + (PLURAL_GEN.has(g) ? " were" : " was") + " ages " + r0 + " in " + y0 +
+          " and " + r1 + " in " + y1 + ", so part of this change reflects getting older.";
+      }
+    }
+    const tail = caveat || ageNote;
+
     // "That's about 2×" must follow the minutes sentence it refers to, never the share sentence
-    if (base !== "total" && relTxt && !caveat) secondary.unshift(relTxt);
+    if (base !== "total" && relTxt && !tail) secondary.unshift(relTxt);
 
     let list = primary.slice(0, 2).concat(secondary);
-    list = caveat ? list.slice(0, 2).concat(caveat) : list.slice(0, 3);
+    list = tail ? list.slice(0, 2).concat(tail) : list.slice(0, 3);
     return list;
   }
 
   let lastChartW = 0;
   function renderResults() {
     const ready = complete(cmp.a) && complete(cmp.b);
+    $("cmp-select").hidden = !cmp.open;
+    $("cmp-section").hidden = !cmp.open && !ready;
+    ["compare-go", "cmp-collapse", "cmp-edit"].forEach(id => $(id).setAttribute("aria-expanded", String(cmp.open)));
     $("your-cmp").hidden = !ready;
     $("cmp-empty").hidden = ready;
-    if (!cmp.open || !ready) return;
+    $("cmp-summary").hidden = cmp.open || !ready;
+    if (!ready) return;
+    const sum = $("cmp-sum-text");
+    sum.innerHTML = "";
+    ["a", "b"].forEach((k, i) => {
+      if (i) { const v = document.createElement("span"); v.className = "sum-vs"; v.textContent = "vs"; sum.appendChild(v); }
+      const tag = document.createElement("span"); tag.className = "sum-" + k; tag.textContent = k.toUpperCase() + ": ";
+      sum.append(tag, document.createTextNode(sideTitle(cmp[k])));
+    });
     const st = sideStyles();
     const h = $("res-h");
     h.innerHTML = "";
@@ -1567,7 +1643,7 @@ footer a { color: var(--ink); }
     bullets().forEach(t => { const li = document.createElement("li"); li.textContent = t; ul.appendChild(li); });
   }
   window.addEventListener("resize", () => {
-    if (cmp.open && !$("your-cmp").hidden && Math.abs($("chart").clientWidth - lastChartW) > 4) renderResults();
+    if (!$("your-cmp").hidden && Math.abs($("chart").clientWidth - lastChartW) > 4) renderResults();
   });
 
   function renderAll() {
@@ -1576,6 +1652,7 @@ footer a { color: var(--ink); }
     renderResults();
   }
 
+  $("year").value = state.period;
   $("year").setAttribute("aria-valuetext", P() + " (" + D.periodYears[P()] + " average)");
   window.addEventListener("resize", refit);
   if (document.fonts) {
