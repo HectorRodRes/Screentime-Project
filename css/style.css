@@ -106,6 +106,18 @@ h1 { font-size: clamp(56px, 11vw, 120px); font-weight: 900; letter-spacing: -.02
   font-family: "Archivo", "Helvetica Neue", Arial, sans-serif; font-size: .8rem; line-height: 1.4;
   color: var(--ink-2); max-width: 56ch; margin: 10px auto 0; text-wrap: balance;
 }
+/* Title page background: phones spilling from a pill bottle, full-bleed behind the text, anchored top-right.
+   A soft paper-colored glow sits between it and the text so the number and label stay readable. */
+.hero-wrap { position: relative; overflow: hidden; }
+.hero-bg { position: absolute; inset: 0; pointer-events: none; }
+/* Sized to the screen's height and anchored bottom-right, so the whole picture always fits top to bottom
+   (the lowest phones rest just above the bottom edge); on narrow screens the empty left side is trimmed. */
+.hero-bg img { position: absolute; right: 0; bottom: 0; display: block; height: 100%; width: auto; max-width: none; }
+.hero-bg::after {
+  content: ""; position: absolute; inset: 0;
+  background: radial-gradient(ellipse 38% 55% at 50% 52%, rgba(251, 250, 247, .8), rgba(251, 250, 247, 0) 100%);
+}
+.hero-finding { position: relative; }
 .hero-finding .byline { margin: 36px 0 0; }
 .hero-finding .scroll-cue { margin-top: 28px; align-items: center; }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }

@@ -23,7 +23,11 @@
   <!-- ================= HERO (Valay's headline finding) =================
        From Valay's time-use chart (viz/valay.html). Gen Z 2023–25 vs Millennials 2004–06, both ages 15–25,
        socializing in person: 17.06 fewer minutes a day × 365 ÷ 60 × 48.7 million Gen Zers = 5,059,182,758 hours a year.
-       js/main.js counts the number up from 0 to data-target. -->
+       js/main.js counts the number up from 0 to data-target.
+       Background: phones spilling from a pill bottle (img/hero-phones.png, white made transparent).
+       It scrolls away with the title page and js/main.js fades it out as you leave. -->
+  <div class="hero-wrap">
+  <div class="hero-bg" id="heroBg" aria-hidden="true"><img src="img/hero-phones.png" alt=""></div>
   <header class="hero hero-finding">
     <h1 class="f-title">Gen Z Is Spending Less Time Together</h1>
     <p class="f-subtitle">And it's costing them their minds &amp; grades</p>
@@ -34,6 +38,7 @@
     <p class="byline">By Valay, Aiden, Eli &amp; Hector</p>
     <div class="scroll-cue" aria-hidden="true">Scroll<span>↓</span></div>
   </header>
+  </div>
 
   <!-- ================= CHAPTER 1: TIME (Valay) ================= -->
   <section class="chapter" id="time" data-chapter="time">

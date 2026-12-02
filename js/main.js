@@ -21,6 +21,21 @@
   setTimeout(() => { el.textContent = fmt.format(target); }, dur + 200);
 })();
 
+/* ---------- Title page background: fade out as the reader scrolls past ---------- */
+// It also scrolls away with the title page; the fade makes it gone before Chapter 1 arrives.
+(function () {
+  const bg = document.getElementById("heroBg");
+  if (!bg) return;
+  let queued = false;
+  const fade = () => {
+    queued = false;
+    const h = bg.offsetHeight || innerHeight;
+    bg.style.opacity = Math.max(0, 1 - scrollY / (h * 0.6)).toFixed(3);
+  };
+  addEventListener("scroll", () => { if (!queued) { queued = true; requestAnimationFrame(fade); } }, { passive: true });
+  fade();
+})();
+
 /* ---------- Pause on every step ---------- */
 // Wrap each scrolling step in .step-hold, so its card stops mid-screen for a moment (see css/style.css).
 document.querySelectorAll(".scrolly .step").forEach(step => {
