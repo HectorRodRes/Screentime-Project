@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=Source+Serif+4:opsz,wght@8..60,400;8..60,700;8..60,900&family=Source+Sans+3:wght@400;600;700&display=swap">
-  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/style.css?v=2"><!-- bump v when style.css changes, so browsers fetch the new file -->
 </head>
 <body>
 
@@ -350,6 +350,9 @@
   </section>
 
   <!-- ================= SOURCES ================= -->
+  <!-- The phones that spilled from the pill bottle on the title page land in a pile at the bottom of the page -->
+  <div class="pile-wrap">
+  <div class="pile-bg" aria-hidden="true"><img src="img/phone-pile.png" alt=""></div>
   <section class="sources" id="sources" data-chapter="sources">
     <h2>Our sources</h2>
     <dl>
@@ -367,6 +370,7 @@
   <footer class="footer">
     <p>Made by Valay, Aiden, Eli &amp; Hector.</p>
   </footer>
+  </div>
 
   <script src="js/main.js"></script>
 </body>
