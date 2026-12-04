@@ -403,13 +403,6 @@ h3 { font-size: clamp(22px, 3vw, 28px); font-weight: 700; }
 .sources dt { font-weight: 700; margin-top: 20px; }
 .sources dd { margin: 4px 0 0; color: var(--ink-2); font-size: 16px; }
 .footer { text-align: center; color: var(--muted); font-size: 14px; padding: 32px 16px 48px; border-top: 1px solid var(--line); }
-/* End of the page: the phones from the title page have fallen into a pile in the bottom-left corner.
-   The picture has a white background; multiply blends it into the paper. The extra space under the footer
-   (about the height of the pile itself, 43% of the picture's width) keeps the pile below the text. */
-.pile-wrap { --pile-w: clamp(200px, 32vw, 470px); position: relative; overflow: hidden; padding-bottom: calc(var(--pile-w) * .43); }
-.pile-bg { position: absolute; left: 0; bottom: 0; width: var(--pile-w); pointer-events: none; }
-.pile-bg img { display: block; width: 100%; height: auto; mix-blend-mode: multiply; }
-.pile-wrap .sources, .pile-wrap .footer { position: relative; }
 
 /* ---------- Phones ---------- */
 @media (max-width: 899px) {
